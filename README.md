@@ -1,5 +1,7 @@
 # Kamishibai
 
+紹介スライド：<https://shiotatakumi.github.io/Kamishibai/intro/intro.html#s1>
+
 ブラウザで開いて発表するスライドの仕組みです。GitHub の TonanKamata と ShiotaTakumi が共同で開発しました。
 見た目は Beamer のテーマに倣い、既定のテーマ Boadilla は Beamer の Boadilla と同じ見た目（16:9、11pt 相当、Beamer の青と橙、Latin Modern Sans と原ノ味角ゴシック）です。
 PDF ではできない次のことに使います。
