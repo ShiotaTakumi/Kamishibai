@@ -531,4 +531,42 @@ op("a \\$ is one character on the page", async d => { await clickAt(d, "の差",
 op("a \\$ before a math", async d => { await clickAt(d, "の差", 1); await d.page.keyboard.type("Q"); },
   "の差", "のQ差", plain(`<p>価格 \\$5 と $x$ の差</p>`));
 
+// two steps laid over each other, as in a figure replaced step by step
+const OVER = doc("", `<style>.pile { display: grid; justify-items: start } .pile > p { grid-area: 1 / 1 }</style>
+<slide title="s"><p>前の頁</p></slide>
+<slide title="s"><div class="pile"><p step>甲の文</p><p step>乙の文</p><p step>丙の文</p></div></slide>`);
+const steps = d => d.page.evaluate(() => [...document.querySelectorAll(".deck section.page.on p[step]")].map(e => +e.classList.contains("on")).join(""));
+
+test("a step not shown yet takes neither the click nor the selection of the one it lies over", async draft => {
+  const d = await draft({ text: OVER });
+  await d.go(2);
+  await d.enter();
+  await d.key("ArrowRight");
+  eq(await steps(d), "100");
+  await d.edit("甲の文", "甲の新しい文");
+  eq(d.text(), OVER.replace("甲の文", "甲の新しい文"));
+  await d.leave();
+  await d.key("Mod+i");
+  const r = await d.page.evaluate(() => { const b = document.querySelector(".deck section.page.on p[step]").getBoundingClientRect(); return [b.x, b.y + b.height / 2, b.width]; });
+  await d.page.mouse.move(r[0] + 1, r[1]); await d.page.mouse.down(); await d.page.mouse.move(r[0] + r[2] - 1, r[1], { steps: 5 }); await d.page.mouse.up();
+  eq(await d.page.evaluate(() => getSelection().toString().trim()), "甲の新しい文");
+});
+
+test("the steps shown stay over entering edit mode, saves and changes outside", async draft => {
+  const d = await draft({ text: OVER });
+  await d.go(2);
+  await d.key("ArrowRight"); await d.key("ArrowRight");
+  eq(await steps(d), "110");
+  await d.enter();
+  eq(await steps(d), "110", "entering");
+  await d.edit("乙の文", "乙");
+  eq(await steps(d), "110", "after a save");
+  await d.rebuilt(() => d.outside(d.text().replace("丙の文", "丙")));
+  eq(await steps(d), "110", "after a change outside");
+  await d.go(1);
+  await d.key("Mod+z");
+  await d.page.waitForTimeout(800);
+  eq(await d.on(), 1, "the page");
+});
+
 run(process.argv[2]);
