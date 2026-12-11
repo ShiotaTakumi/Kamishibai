@@ -43,7 +43,7 @@
    Cmd+E        leave edit mode (saves the text being edited); any tool of the show mode, or Cmd+P, leaves it too */
 (function pageEdit() {
   "use strict";
-  const VERSION = "4.3";   // the same as "version" in manifest.json (checked by tools/test/edit-test.mjs)
+  const VERSION = "4.4";   // the same as "version" in manifest.json (checked by tools/test/edit-test.mjs)
   const S = window.__pageEdit || (window.__pageEdit = { gen: 0, edit: false });
 
   // WebSlide's tags, and the Kamishibai components (subtitle, proof, plan, later)
@@ -288,6 +288,8 @@
     S.text = text;
     if (mtime !== undefined) S.mtime = mtime;   // kept even when the build fails, so that the poll does not retry it
     S.panel = document.body.classList.contains("tools-open");   // the engine's panel stays open over the rebuild
+    const E = window.Kamishibai;
+    S.at = E && E.step && E.stepMode() ? { hash: "#s" + (E.current() + 1), n: E.step() } : null;   // so do the steps shown
     // This same function, inline. A "<" that would start "<!--", "<script" or "</script" in HTML is written
     // "\x3C" (the same character in a JS string, regex or comment), so that the script ends where it should.
     const inject = "<script>(" + pageEdit.toString().replace(/<(?=!--|\/?script)/gi, "\\x3C") + ")();<\/script>\n";
@@ -705,6 +707,7 @@
     style();
     const K = window.Kamishibai;
     if (K && K.setEditor) {
+      if (S.at && K.step && location.hash === S.at.hash) K.step(S.at.n);   // undo may have turned to another page
       // The engine's 編集 mode is edit mode: its heading and Cmd+E enter and leave it.
       bar([]);
       undoButtons();

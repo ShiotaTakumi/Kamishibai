@@ -209,6 +209,7 @@ test("page-edit keeps the names: the text, titles, headings and section names", 
   await d.enter();
   const swap = async (from, to, page, old, neu) => {
     await d.go(page);
+    await d.page.evaluate(() => Kamishibai.step(Infinity));   // a step not shown yet cannot be clicked
     const t0 = d.text();
     await d.edit(old, neu);
     eq(d.text(), t0.replace(from, to), from);

@@ -1501,6 +1501,17 @@ function paint(all) {
   try { history.replaceState(null, "", "#s" + (si + 1)); } catch (e) {}
 }
 function go(k, all) { if (k < 0 || k >= secs.length) return; si = k; paint(all); }
+/* step(): how many step groups of the page are shown; step(n): show exactly the first n (no transitions).
+   page-edit keeps the place with it when it rebuilds the page. */
+function step(n) {
+  const g = groups(secs[si]);
+  if (n !== undefined && stepMode) {
+    noFade();
+    g.forEach((x, i) => x.forEach(e => e.classList.toggle("on", i < n)));
+    syncAnims(secs[si], false);
+  }
+  return g.filter(x => x.some(e => e.classList.contains("on"))).length;
+}
 function next() {
   if (stepMode) {
     const g = groups(secs[si]).find(x => x.some(e => !e.classList.contains("on")));
@@ -1508,10 +1519,13 @@ function next() {
   }
   go(si + 1);
 }
-function prev() {
-  /* no transitions while going back; the mark is removed two frames later */
+/* no transitions now (going back, step(n)); the mark is removed two frames later */
+function noFade() {
   root.classList.add("step-back");
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("step-back"); }); });
+}
+function prev() {
+  noFade();
   if (stepMode) {
     const g = groups(secs[si]).filter(x => x.some(e => e.classList.contains("on"))).pop();
     if (g) { g.forEach(e => e.classList.remove("on")); syncAnims(secs[si], false); return; }
@@ -1639,7 +1653,7 @@ function hashPage() {
   return (h >= 1 && h <= secs.length) ? h - 1 : 0;
 }
 addEventListener("hashchange", function () { if (/^#s\d+$/.test(location.hash)) go(hashPage()); });
-Kamishibai.go = go; Kamishibai.next = next; Kamishibai.prev = prev; Kamishibai.current = function () { return si; };
+Kamishibai.step = step; Kamishibai.go = go; Kamishibai.next = next; Kamishibai.prev = prev; Kamishibai.current = function () { return si; };
 si = hashPage();
 paint();
 }

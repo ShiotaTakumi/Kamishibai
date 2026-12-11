@@ -149,6 +149,9 @@ figcaption { font-size: var(--pt24); margin-top: 4px }
 /* <input type="range" step="1"> の step は刻みの幅なので、段階表示の目印にしない */
 [step]:not(input) { opacity: 0; transition: opacity var(--fade) }
 [step]:not(input).on { opacity: 1 }
+/* まだ出ていない step は、透明なまま場所を占めている。重なった文のクリックや文字の選択を奪わないようにする
+   （!important は、中の要素が pointer-events を戻していても効かせるため） */
+[step]:not(input):not(.on), [step]:not(input):not(.on) * { pointer-events: none !important; user-select: none !important; -webkit-user-select: none !important }
 /* ← で戻るときは、動かさず、すぐ前の形にする（prev() が .step-back を付ける） */
 .step-back .stage *, .step-back .stage *::before, .step-back .stage *::after { transition: none !important; animation: none !important }
 
