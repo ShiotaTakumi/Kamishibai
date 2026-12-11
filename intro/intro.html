@@ -10,6 +10,8 @@
   html qr { right: 30px; bottom: 60px; width: 150px }
   html qr img { width: 150px; height: 150px }
   html qr .qcap { position: absolute; left: 0; top: 148px; width: 100%; text-align: center; font-size: var(--footnote, 16px) }
+  html qr.repo { left: 30px; right: auto }
+  html qr.repo a::after { content: ""; position: absolute; inset: -148px 0 0 }  /* the link covers the code too */
   .tdemo iframe { border: 1px solid var(--faint); display: block; margin: 12px auto 0 }
   .tprint { display: none; justify-content: center; align-items: center; gap: 30px; height: 327px }
   .tprint img { height: 230px; border: 1px solid var(--faint) }
@@ -34,6 +36,7 @@
   <author aff="兵庫県立大学" aff-en="University of Hyogo" aff-en-ja="0bb212ac"><ja>塩田 拓海</ja><en ja="4cf86667">Takumi Shiota</en></author>
   <date><ja>2026年11月</ja><en ja="fe829179">November 2026</en></date>
   <qr src="qr.svg"><ja>このスライド</ja><en ja="feefe92d">These slides</en></qr>
+  <qr class="repo" src="qr-repo.svg"><a href="https://github.com/ShiotaTakumi/Kamishibai" target="_blank" rel="noopener"><ja>リポジトリ</ja><en ja="1314b3ad">Repository</en></a></qr>
 </cover>
 
 <slide title="Kamishibai" title-en="Kamishibai" sec="考え方" sec-en="Idea" title-en-ja="ffde6091" sec-en-ja="e57d25ed">
